@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Latin Level 2 Vocab Quiz</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Source+Serif+4:wght@400;700&display=swap">
+<style>
+  :root{--ink:#1f2328;--muted:#6b7280;--paper:#fbfaf7;--line:#2b2b2b;--ok:#1a7f37;--okbg:#e6f4ea;--bad:#c62828;--badbg:#fdecea;--accent:#c2185b}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Source Serif 4",Georgia,serif;color:var(--ink);background:var(--paper);line-height:1.4}
+  .wrap{max-width:640px;margin:0 auto;padding:28px 18px 80px}
+  h1{font-family:"Inter",system-ui,sans-serif;font-weight:700;font-size:28px;margin:0 0 4px;border-bottom:2px dotted var(--accent);padding-bottom:6px}
+  .lead,.ui{font-family:"Inter",system-ui,sans-serif}
+  .lead{color:var(--muted);font-size:14px;margin:8px 0 18px}
+  .label{font-family:"Inter",system-ui,sans-serif;font-size:12px;color:var(--muted);margin:0 0 6px}
+  .modes{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+  .modes button{border-radius:999px;border:1px solid var(--accent);color:var(--accent);background:#fff}
+  .modes button[aria-pressed="true"]{background:var(--accent);color:#fff}
+  .modes button small{opacity:.75}
+  button{font-family:"Inter",system-ui,sans-serif;font-size:14px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer}
+  button.primary{background:var(--ink);color:#fff}
+  .bar{height:8px;background:#e5e2da;border-radius:99px;overflow:hidden;margin:6px 0 6px}
+  .bar div{height:100%;background:var(--accent);width:0;transition:width .3s}
+  .stats{display:flex;justify-content:space-between;font-family:"Inter",system-ui,sans-serif;font-size:13px;color:var(--muted);margin:0 0 18px}
+  .card{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:22px}
+  .kind{font-family:"Inter",system-ui,sans-serif;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);font-weight:700}
+  .prompt{font-size:30px;font-weight:700;margin:6px 0 4px}
+  .ask{font-family:"Inter",system-ui,sans-serif;font-size:14px;color:var(--muted);margin:0 0 14px}
+  input{width:100%;font:inherit;font-size:20px;padding:8px 10px;border:1px solid #cfcac0;border-radius:8px;background:#fffef9}
+  input:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+  input.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+  input.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .feedback{min-height:48px;margin:10px 0 0;font-family:"Inter",system-ui,sans-serif;font-size:15px}
+  .feedback .full{font-family:"Source Serif 4",Georgia,serif;font-size:17px}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .macrons{font-family:"Inter",system-ui,sans-serif;font-size:13px;color:var(--muted);margin:14px 0 0}
+  .macrons button{padding:3px 9px;font-family:"Source Serif 4",Georgia,serif;font-size:16px;margin:2px}
+  .done{text-align:center}
+  .done .big{font-size:42px;font-weight:700;color:var(--accent)}
+  .missed{text-align:left;margin:14px 0 0;padding-left:20px}
+  .wordlist{margin:24px 0 0;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:14px 22px}
+  .wordlist summary{font-family:"Inter",system-ui,sans-serif;font-weight:600;font-size:15px;cursor:pointer;color:var(--accent)}
+  .wordlist h3{font-family:"Inter",system-ui,sans-serif;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:18px 0 6px}
+  .wordlist table{width:100%;border-collapse:collapse;font-size:16px}
+  .wordlist td{padding:5px 8px 5px 0;border-bottom:1px solid #eee9df;vertical-align:top}
+  .wordlist td:first-child{font-weight:700;width:58%}
+  [hidden]{display:none!important}
+</style>
+</head><body><div class="wrap">
+<h1>Latin Level 2 Vocab Quiz</h1>
+<p class="lead">All 127 words on the Level 2 Latin vocabulary list (ISEB Common Entrance). Type your answer and press Enter to check, then Enter again for the next word. Each word comes up once. At the end you see the ones you got wrong and can do just those as a new round. For verbs in English → Latin, give all the principal parts, each spelled exactly. For nouns, give the gender too. Macrons are optional. If a word has more than one meaning, any one of them counts.</p>
+<div class="label">Direction</div>
+<div class="modes" role="group" aria-label="Quiz direction" id="dirs">
+  <button type="button" data-mode="le" aria-pressed="true">Latin → English</button>
+  <button type="button" data-mode="el" aria-pressed="false">English → Latin</button>
+  <button type="button" data-mode="mix" aria-pressed="false">Mixed</button>
+</div>
+<div class="label">Words</div>
+<div class="modes" role="group" aria-label="Which words" id="groups"></div>
+<div class="bar"><div id="bar"></div></div>
+<div class="stats"><span id="left"></span><span id="score"></span></div>
+
+<div class="card" id="quiz">
+  <div class="kind" id="kind"></div>
+  <div class="prompt" id="prompt"></div>
+  <p class="ask" id="ask"></p>
+  <input id="answer" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="Your answer">
+  <div id="genderRow" hidden>
+    <p class="ask" style="margin:14px 0 6px"><b>And its gender?</b> Type m, f, n, or m/f (masculine or feminine).</p>
+    <input id="gender" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="Gender" style="max-width:200px">
+  </div>
+  <div class="feedback" id="feedback" aria-live="polite"></div>
+  <div class="btns">
+    <button class="primary" id="go">Check</button>
+    <button id="override" hidden>I was right — count it</button>
+    <button id="reveal">I don’t know</button>
+    <button id="reset" style="margin-left:auto">Reset</button>
+  </div>
+  <div class="macrons" id="macrons">Type a macron: <button>ā</button><button>ē</button><button>ī</button><button>ō</button><button>ū</button></div>
+</div>
+
+<div class="card done" id="done" hidden>
+  <div class="ui">Round complete</div>
+  <div class="big" id="final"></div>
+  <div class="ui" id="finalNote"></div>
+  <ul class="missed" id="missedList"></ul>
+  <div class="btns" style="justify-content:center">
+    <button id="againMissed">Practise the ones I got wrong</button>
+    <button class="primary" id="again">Start again with all the words</button>
+  </div>
+</div>
+
+<details class="wordlist" id="wordlist">
+  <summary id="wordlistTitle"></summary>
+  <div id="wordlistBody"></div>
+</details>
+</div>
+
+<script>
+// One word per line: group | kind | Latin | gender (nouns only) | meanings, separated by ; (any one counts) | 1 if a verb has just one form to give
+const DATA=`
+Nouns|Noun (plural)|arma, armōrum|n|weapons;arms
+Nouns||cīvis, cīvis|mf|citizen
+Nouns||clāmor, clāmōris|m|shout;noise;shouting
+Nouns||comes, comitis|mf|companion;comrade
+Nouns|Noun (plural)|cōpiae, cōpiārum|f|forces;troops
+Nouns||corpus, corporis|n|body
+Nouns||dōnum, dōnī|n|gift;present
+Nouns||dux, ducis|m|leader;general
+Nouns||flūmen, flūminis|n|river
+Nouns||frāter, frātris|m|brother
+Nouns||homō, hominis|m|man;person;human being
+Nouns|Noun (plural)|hostēs, hostium|m|enemy;enemies;the enemy
+Nouns||iter, itineris|n|journey;march;route;way
+Nouns||iuvenis, iuvenis|m|young man;youth
+Nouns|Noun (plural)|līberī, līberōrum|m|children
+Nouns||lūx, lūcis|f|light;daylight
+Nouns||mare, maris|n|sea
+Nouns||māter, mātris|f|mother
+Nouns||mīles, mīlitis|m|soldier
+Nouns||mōns, montis|m|mountain
+Nouns||mora, morae|f|delay
+Nouns||mors, mortis|f|death
+Nouns||mulier, mulieris|f|woman
+Nouns||nāvis, nāvis|f|ship
+Nouns||nōmen, nōminis|n|name
+Nouns||parēns, parentis|mf|parent
+Nouns||pars, partis|f|part
+Nouns||pater, patris|m|father
+Nouns||rēx, rēgis|m|king
+Nouns||senex, senis|m|old man
+Nouns||soror, sorōris|f|sister
+Nouns||urbs, urbis|f|city
+Nouns||uxor, uxōris|f|wife
+Nouns||virtūs, virtūtis|f|courage;virtue;bravery
+Nouns||vōx, vōcis|f|voice;shout
+Nouns||vulnus, vulneris|n|wound
+Verbs|Verb (1st conj.)|appropinquō, appropinquāre, appropinquāvī, appropinquātum||I approach;I come near
+Verbs|Verb (1st conj.)|errō, errāre, errāvī, errātum||I wander;I make a mistake;I am wrong
+Verbs|Verb (1st conj.)|exspectō, exspectāre, exspectāvī, exspectātum||I wait for;I wait;I expect
+Verbs|Verb (1st conj.)|līberō, līberāre, līberāvī, līberātum||I set free;I free;I release
+Verbs|Verb (1st conj.)|nārrō, nārrāre, nārrāvī, nārrātum||I tell;I relate;I narrate
+Verbs|Verb (1st conj.)|nūntiō, nūntiāre, nūntiāvī, nūntiātum||I announce;I report
+Verbs|Verb (1st conj.)|occupō, occupāre, occupāvī, occupātum||I seize;I occupy
+Verbs|Verb (1st conj.)|salūtō, salūtāre, salūtāvī, salūtātum||I greet
+Verbs|Verb (1st conj.)|servō, servāre, servāvī, servātum||I save;I protect;I keep;I guard
+Verbs|Verb (1st conj.)|vulnerō, vulnerāre, vulnerāvī, vulnerātum||I wound
+Verbs|Verb (2nd conj.)|dēbeō, dēbēre, dēbuī, dēbitum||I must;I ought;I owe
+Verbs|Verb (3rd conj.)|colligō, colligere, collēgī, collēctum||I collect;I gather
+Verbs|Verb (3rd conj.)|dēfendō, dēfendere, dēfendī, dēfēnsum||I defend
+Verbs|Verb (3rd conj.)|gerō, gerere, gessī, gestum||I wage;I wear;I carry on;I do
+Verbs|Verb (3rd conj.)|occīdō, occīdere, occīdī, occīsum||I kill
+Verbs|Verb (3rd conj.)|redūcō, redūcere, redūxī, reductum||I lead back;I bring back
+Verbs|Verb (3rd conj.)|ruō, ruere, ruī, rutum||I rush;I charge
+Verbs|Verb (3rd conj.)|trādō, trādere, trādidī, trāditum||I hand over;I hand down;I betray
+Verbs|Verb (3rd conj.)|vincō, vincere, vīcī, victum||I conquer;I defeat;I win;I beat
+Verbs|Verb (4th conj.)|adveniō, advenīre, advēnī, adventum||I arrive
+Verbs|Verb (4th conj.)|inveniō, invenīre, invēnī, inventum||I find
+Verbs|Verb (4th conj.)|pūniō, pūnīre, pūnīvī, pūnītum||I punish
+Verbs|Verb (mixed conj.)|accipiō, accipere, accēpī, acceptum||I receive;I accept
+Verbs|Verb (mixed conj.)|cōnspiciō, cōnspicere, cōnspexī, cōnspectum||I catch sight of;I notice;I spot;I see
+Verbs|Verb (mixed conj.)|effugiō, effugere, effūgī||I escape
+Verbs|Verb (mixed conj.)|fugiō, fugere, fūgī||I flee;I run away;I escape
+Verbs|Verb (irregular)|possum, posse, potuī||I am able;I can
+Verbs|Verb (says / say)|inquit / inquiunt||he says;she says;says;they say;said|1
+Verbs|Verb (command)|nōlī / nōlīte + infinitive||do not!;don't!;do not;don't|1
+Adjectives||audāx, audācis||bold;daring
+Adjectives||cārus, cāra, cārum||dear
+Adjectives|Adjective (plural)|cēterī, cēterae, cētera||the rest;the others;the rest of
+Adjectives||crūdēlis, crūdēle||cruel
+Adjectives||difficilis, difficile||difficult;hard
+Adjectives||facilis, facile||easy
+Adjectives||fēlīx, fēlīcis||lucky;happy;fortunate
+Adjectives||fortis, forte||brave;strong
+Adjectives||ingēns, ingentis||huge;enormous
+Adjectives||longus, longa, longum||long
+Adjectives||medius, media, medium||middle;the middle of;middle of
+Adjectives||mortuus, mortua, mortuum||dead
+Adjectives||nōbilis, nōbile||noble;famous
+Adjectives||omnis, omne||all;every
+Adjectives|Adjective (plural)|paucī, paucae, pauca||few;a few
+Adjectives||sapiēns, sapientis||wise
+Adjectives||sōlus, sōla, sōlum||alone;only;on one's own
+Adjectives||tristis, triste||sad
+Adjectives||vīvus, vīva, vīvum||alive;living
+Pronouns||is, ea, id||he;she;it;that
+Pronouns||nēmō||no one;nobody
+Pronouns||nihil||nothing
+Pronouns||sē||himself;herself;itself;themselves
+Numbers||ūndecim||eleven;11
+Numbers||duodecim||twelve;12
+Numbers||trēdecim||thirteen;13
+Numbers||quattuordecim||fourteen;14
+Numbers||quīndecim||fifteen;15
+Numbers||sēdecim||sixteen;16
+Numbers||septendecim||seventeen;17
+Numbers||duodēvīgintī||eighteen;18
+Numbers||ūndēvīgintī||nineteen;19
+Numbers||vīgintī||twenty;20
+Adverbs||celeriter||quickly
+Adverbs||crās||tomorrow
+Adverbs||forte||by chance
+Adverbs||frūstrā||in vain
+Adverbs||herī||yesterday
+Adverbs||hodiē||today
+Adverbs||nunc||now
+Adverbs||posteā||afterwards;afterward;later
+Adverbs||quam||than
+Adverbs||quoque||also;too
+Adverbs||tum||then
+Conjunctions||antequam||before
+Conjunctions||autem||however;but
+Conjunctions||et ... et ...||both ... and ...
+Conjunctions||nam||for
+Conjunctions||postquam||after
+Conjunctions||quamquam||although
+Conjunctions|Conjunction (added to the end of a word)|-que||and
+Questions|Question word|nōnne?||surely?;surely ... ?;(expects the answer yes)
+Questions|Question word|num?||surely ... not?;surely not?;(expects the answer no)
+Prepositions|Preposition + accusative|ante + acc.||before;in front of
+Prepositions|Preposition + accusative|circum + acc.||around
+Prepositions|Preposition + accusative|inter + acc.||among;between
+Prepositions|Preposition + accusative|post + acc.||after;behind
+Prepositions|Preposition + ablative|prō + abl.||for;on behalf of;in front of
+Prepositions|Preposition + accusative|propter + acc.||because of;on account of
+Prepositions|Preposition + ablative|sine + abl.||without
+Prepositions|Preposition + ablative|sub + abl.||under;beneath
+Prepositions|Preposition + accusative|super + acc.||above;over
+`;
+const plain=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+// English: drop "I", "am", "to", "a", "the", punctuation, and an -s on the end (but keep them if that would leave nothing, e.g. ego = "I")
+const enNorm=s=>{const all=plain(s).replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);const k=all.filter(w=>!['i','am','to','a','an','the'].includes(w));return (k.length?k:all).map(w=>w.replace(/s$/,'')).join(' ');};
+const laNorm=s=>plain(s).replace(/[^a-z ,]/g,'').split(',')[0].replace(/\s+/g,' ').trim();
+// alts: the Latin answers accepted in English → Latin (both halves of "ā / ab", "nōlī / nōlīte")
+const WORDS=DATA.trim().split('\n').map(l=>{const [g,kind,la,gen,en,one]=l.split('|').map(s=>s.trim());
+  const first=la.split(/,| \+/)[0].split(' / ');
+  return {g,kind:kind||g.replace(/s$/,''),la,gen:gen||undefined,en:en.split(';').map(s=>s.trim()),one:!!one,head:first[0].trim(),alts:first.map(laNorm)};});
+const GROUPS=['All',...new Set(WORDS.map(w=>w.g))];
+const $=id=>document.getElementById(id);
+
+let mode='le',group='All',queue=[],total=0,firstTry=0,missed=new Set(),cur=null,state='ask';
+
+function pool(){return group==='All'?WORDS:WORDS.filter(w=>w.g===group);}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function start(list){
+  queue=shuffle(list.map(w=>({w,dir:mode==='mix'?(Math.random()<.5?'le':'el'):mode,tries:0})));
+  total=queue.length;firstTry=0;missed=new Set();
+  $('quiz').hidden=false;$('done').hidden=true;next();
+}
+function next(){
+  if(!queue.length)return finish();
+  cur=queue[0];state='ask';
+  const le=cur.dir==='le';
+  $('kind').textContent=cur.w.kind;
+  $('prompt').textContent=le?cur.w.la:cur.w.en.join(', ');
+  const parts=cur.w.la.split(', ');
+  $('ask').textContent=le?'What does it mean in English?'
+    :isVerb(cur.w)?`Give all ${parts.length} principal parts, separated by commas. Every part must be spelled exactly right.`
+    :'Give the Latin (the first form is enough).';
+  $('macrons').hidden=le;
+  const gRow=$('genderRow'),gi=$('gender');gRow.hidden=!isNoun(cur.w);gi.value='';gi.className='';gi.readOnly=false;
+  const a=$('answer');a.value='';a.className='';a.readOnly=false;a.focus();
+  $('feedback').innerHTML='';$('go').textContent='Check';$('override').hidden=true;$('reveal').hidden=false;
+  progress();
+}
+function progress(){
+  $('bar').style.width=((total-queue.length)/total*100)+'%';
+  $('left').textContent=`${queue.length} to go`;
+  $('score').textContent=`Right: ${firstTry} · Wrong: ${missed.size}`;
+}
+function enMatch(w,ans){
+  const g=enNorm(ans);if(!g)return false;
+  if(w.en.some(m=>enNorm(m)===g))return true;
+  return ans.split(/[,;\/]| or /).some(p=>enNorm(p)&&w.en.some(m=>enNorm(m)===enNorm(p)));
+}
+const isVerb=w=>w.g==='Verbs'&&!w.one,isNoun=w=>!!w.gen;
+const GEN={m:'masculine',f:'feminine',n:'neuter',mf:'masculine or feminine'};
+const GENSHORT={m:'m.',f:'f.',n:'n.',mf:'m./f.'};
+function genNorm(s){
+  const t=plain(s).replace(/[^a-z\/ ]/g,'').replace(/\s+/g,' ').trim();
+  if(/^(m|masc|masculine)$/.test(t))return 'm';
+  if(/^(f|fem|feminine)$/.test(t))return 'f';
+  if(/^(n|neut|neuter)$/.test(t))return 'n';
+  if(/^(m ?\/ ?f|f ?\/ ?m|mf|fm|m or f|f or m|masc or fem|masculine or feminine|masculine\/feminine|c|common)$/.test(t))return 'mf';
+  return '';
+}
+// Verbs, English → Latin: every principal part, spelled exactly (macrons optional). Returns the wrong parts.
+function verbErrors(ans){
+  const want=cur.w.la.split(', ');
+  const got=ans.split(/[,;]|\s+/).map(s=>s.trim()).filter(Boolean);
+  const errs=[];
+  want.forEach((p,i)=>{const g=got[i]||'';if(plain(g)!==plain(p))errs.push(g?`“${g}” should be <b>${p}</b>`:`missing <b>${p}</b>`);});
+  if(got.length>want.length)errs.push(`too many parts (there are ${want.length})`);
+  return errs;
+}
+function isRight(ans){
+  if(!ans.trim())return false;
+  if(cur.dir==='le')return enMatch(cur.w,ans);
+  if(isVerb(cur.w))return verbErrors(ans).length===0;
+  // English → Latin: also accept another highlighted word with the same meaning (e.g. tamen / autem for "however")
+  const g=laNorm(ans);
+  return WORDS.some(w=>w.alts.includes(g)&&(w===cur.w||w.en.some(m=>cur.w.en.some(c=>enNorm(c)===enNorm(m)))));
+}
+const entry=w=>w.gen?`${w.la}, ${GENSHORT[w.gen]}`:w.la;
+function full(){return `<div class="full"><b>${entry(cur.w)}</b> = ${cur.w.en.join(', ')}${cur.w.gen?` <span style="color:var(--muted)">(${GEN[cur.w.gen]})</span>`:''}</div>`;}
+function check(gaveUp){
+  const a=$('answer'),gi=$('gender');
+  const meaningOk=!gaveUp&&isRight(a.value);
+  const genderOk=!isNoun(cur.w)||(!gaveUp&&genNorm(gi.value)===cur.w.gen);
+  const ok=meaningOk&&genderOk;
+  a.readOnly=true;a.className=meaningOk?'ok':'bad';
+  if(isNoun(cur.w)){gi.readOnly=true;gi.className=genderOk?'ok':'bad';}
+  queue.shift();
+  if(ok){
+    if(cur.tries===0)firstTry++;
+    $('feedback').innerHTML=`<span style="color:var(--ok)">✓ Right.</span> ${full()}`;
+  }else{
+    cur.tries++;missed.add(cur.w);
+    const notes=[];
+    if(!gaveUp){
+      if(!meaningOk&&cur.dir==='el'&&isVerb(cur.w)&&a.value.trim())notes.push(...verbErrors(a.value));
+      else if(!meaningOk)notes.push(cur.dir==='le'?'Meaning wrong.':'Latin wrong.');
+      if(meaningOk&&!genderOk){const r=cur.dir==='le'?'Meaning':'Latin';notes.push(gi.value.trim()?r+' right, but the gender is wrong.':r+' right, but you didn’t give the gender.');}
+      else if(!genderOk)notes.push('Gender wrong too.');
+    }
+    $('feedback').innerHTML=`<span style="color:var(--bad)">${gaveUp?'The answer is':'✗ '+notes.join(' · ')+'<br>The answer is'}</span> ${full()}`;
+    $('override').hidden=gaveUp||!a.value.trim();
+  }
+  state='shown';$('go').textContent='Next →';$('reveal').hidden=true;progress();$('go').focus();
+}
+function override(){ // undo the miss and count it right
+  cur.tries=0;firstTry++;missed.delete(cur.w);
+  $('answer').className='ok';if(isNoun(cur.w))$('gender').className='ok';$('override').hidden=true;
+  $('feedback').innerHTML=`<span style="color:var(--ok)">✓ Counted as right.</span> ${full()}`;progress();$('go').focus();
+}
+function finish(){
+  $('quiz').hidden=true;$('done').hidden=false;$('bar').style.width='100%';$('left').textContent='Done';
+  $('final').textContent=`${firstTry} / ${total}`;
+  $('finalNote').textContent=missed.size?`right. You got ${missed.size} wrong:`:'right. Perfect!';
+  $('missedList').innerHTML=[...missed].map(w=>`<li><b>${entry(w)}</b> = ${w.en.join(', ')}</li>`).join('');
+  $('againMissed').hidden=!missed.size;
+  $('againMissed').className=missed.size?'primary':'';$('again').className=missed.size?'':'primary';
+  (missed.size?$('againMissed'):$('again')).focus();
+}
+$('groups').innerHTML=GROUPS.map(g=>`<button type="button" data-group="${g}" aria-pressed="${g===group}">${g} <small>${g==='All'?WORDS.length:WORDS.filter(w=>w.g===g).length}</small></button>`).join('');
+$('go').onclick=()=>state==='ask'?check(false):next();
+$('reveal').onclick=()=>check(true);
+$('override').onclick=override;
+$('answer').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();
+  // a noun: Enter in the first box moves on to the gender box until that's filled in
+  if(state==='ask'&&isNoun(cur.w)&&!$('gender').value.trim()){$('gender').focus();return;}
+  $('go').click();});
+$('gender').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('go').click();}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&state==='shown'&&document.activeElement!==$('go')&&document.activeElement!==$('override')){e.preventDefault();next();}});
+$('again').onclick=()=>start(pool());
+$('reset').onclick=()=>start(pool());
+$('againMissed').onclick=()=>start([...missed]);
+document.querySelectorAll('#dirs button').forEach(b=>b.onclick=()=>{
+  mode=b.dataset.mode;document.querySelectorAll('#dirs button').forEach(x=>x.setAttribute('aria-pressed',x===b));start(pool());});
+document.querySelectorAll('#groups button').forEach(b=>b.onclick=()=>{
+  group=b.dataset.group;document.querySelectorAll('#groups button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderList();start(pool());});
+// The word list at the bottom: the words in the chosen category, or every category when "All" is picked
+function renderList(){
+  const groups=group==='All'?GROUPS.slice(1):[group];
+  $('wordlistTitle').textContent=group==='All'?`Show all ${WORDS.length} words, by category`:`Show the ${WORDS.filter(w=>w.g===group).length} ${group.toLowerCase()}`;
+  $('wordlistBody').innerHTML=groups.map(g=>`<h3>${g}</h3><table>${WORDS.filter(w=>w.g===g).map(w=>
+    `<tr><td>${entry(w)}</td><td>${w.en.join(', ')}</td></tr>`).join('')}</table>`).join('');
+}
+renderList();
+document.querySelectorAll('#macrons button').forEach(btn=>btn.onclick=()=>{
+  const el=$('answer');if(el.readOnly)return;const p=el.selectionStart??el.value.length;
+  el.value=el.value.slice(0,p)+btn.textContent+el.value.slice(el.selectionEnd??p);el.focus();el.setSelectionRange(p+1,p+1);});
+start(pool());
+</script>
+</body></html>
