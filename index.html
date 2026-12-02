@@ -64,7 +64,7 @@
   <p class="ask" id="ask"></p>
   <input id="answer" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="Your answer">
   <div id="genderRow" hidden>
-    <p class="ask" style="margin:14px 0 6px"><b>And its gender?</b> Type m, f, n, or m/f (masculine or feminine).</p>
+    <p class="ask" style="margin:14px 0 6px"><b>And its gender?</b> Type m, f, n, or c (common: masculine or feminine).</p>
     <input id="gender" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="Gender" style="max-width:200px">
   </div>
   <div class="feedback" id="feedback" aria-live="polite"></div>
@@ -272,8 +272,8 @@ function enMatch(w,ans){
   return ans.split(/[,;\/]| or /).some(p=>enNorm(p)&&w.en.some(m=>enNorm(m)===enNorm(p)));
 }
 const isVerb=w=>w.g==='Verbs'&&!w.one,isNoun=w=>!!w.gen;
-const GEN={m:'masculine',f:'feminine',n:'neuter',mf:'masculine or feminine'};
-const GENSHORT={m:'m.',f:'f.',n:'n.',mf:'m./f.'};
+const GEN={m:'masculine',f:'feminine',n:'neuter',mf:'common: masculine or feminine'};
+const GENSHORT={m:'m.',f:'f.',n:'n.',mf:'c.'};
 function genNorm(s){
   const t=plain(s).replace(/[^a-z\/ ]/g,'').replace(/\s+/g,' ').trim();
   if(/^(m|masc|masculine)$/.test(t))return 'm';
